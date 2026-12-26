@@ -3,7 +3,7 @@
 # Work in order: Level 1 first, then 2, 3, 4, 5. Run "python check.py" any time.
 #
 # My plan:
-#
+# 1) Write the open seats function using by looping through the chart and returning a list of positions of seats marked "O"
 
 from data import CHART, EVENTS, SHOWS
 
@@ -11,7 +11,14 @@ from data import CHART, EVENTS, SHOWS
 # -------- Level 1 --------
 # Every open seat, as a list of (row, seat).
 def open_seats(chart):
-    return None
+    openSeats = []
+
+    for row in range(len(chart)):
+        for column in range(len(chart[0])):
+            if chart[row][column] == "O":
+                openSeats.append([row + 1, column + 1])
+
+    return openSeats
 
 
 # -------- Level 2 --------
