@@ -4,7 +4,7 @@
 #
 # My plan:
 # 1) Write the open seats function using by looping through the chart and returning a list of positions of seats marked "O"
-
+# 2) Write the all_spots function by finding the consecutively empty seats and looping through those seats to find the consecutive groups of seats for the specified size of party
 from data import CHART, EVENTS, SHOWS
 
 
@@ -25,7 +25,24 @@ def open_seats(chart):
 # Every way to seat `size` people side by side in one row.
 # Each way is a list of (row, seat).
 def all_spots(chart, size):
-    return None
+    spots = []
+
+    temp = None
+
+    for row in range(len(chart)):
+        for column in range(len(chart[0])):
+            if chart[row][column] == "O":
+                if temp == None:
+                    temp = [(row + 1, column + 1)]
+                else:
+                    temp.append((row + 1, column + 1))
+            if chart[row][column] == "X" or column == len(chart[0]) - 1:
+                if temp != None and len(temp) >= size:
+                    for i in range(len(temp) - size + 1):
+                        spots.append(temp[i:i + size])
+                temp = None
+
+    return spots
 
 
 # -------- Level 3 --------
@@ -50,4 +67,4 @@ def marathon_plan(shows, size):
 
 if __name__ == "__main__":
     # Try your functions here.
-    print(open_seats(CHART))
+    print(all_spots(CHART, 2))
