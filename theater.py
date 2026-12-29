@@ -6,12 +6,17 @@
 # 1) Write the open seats function using by looping through the chart and returning a list of positions of seats marked "O"
 # 2) Write the all_spots function by finding the consecutively empty seats and looping through those seats to find the consecutive groups of seats for the specified size of party
 # 3) Write the best_spot function by finding the consecutive seats with a one seat buffer, finding the ones who are the closest to the center, finding the farthest ones of those and then finally the leftmost one of those
+# 4) Write the run_night function by going through the events, adding items to either the assigned dict or waitlist list, storing the sizes separately for easy formatting later, and when canceling an item in the assigned dict, checking if any of the waitlisted events can be booked; however, when canceling a waitlisted item it is simply removed from the waitlist list
 
 from data import CHART, EVENTS, SHOWS
 
 #Helper function for Level 3 to find the middle of a set of consecutive seats
 def middle(spots):
     return (spots[0][1] + spots[len(spots) - 1][1]) / 2
+
+#Helper function for Level 4 to change consecutive seats in the chart to X or O
+def replace_seats(chart, start, size, replaceWith):
+    return chart[start[0] - 1][:start[1] - 1] + (replaceWith * size) + chart[start[0] - 1][start[1] - 1 + size:]
 
 
 # -------- Level 1 --------
@@ -100,7 +105,54 @@ def best_spot(chart, size):
 # Run a night of bookings and cancellations.
 # Returns (final_chart, seated, waitlist).
 def run_night(chart, events):
-    return None
+    newChart = chart.copy()
+    assigned = {}
+    sizes = {}
+    waitlist = []
+
+    print(events)
+
+    for e in events:
+        print(e)
+        match e[0]:
+            case "book":
+                print("-book")
+                seat = best_spot(newChart, e[2])
+                if seat is None:
+                    print("--waitlist")
+                    sizes[e[1]] = e[2]
+                    waitlist.append(e[1])
+                else:
+                    print("assigned")
+                    assigned[e[1]] = seat
+                    sizes[e[1]] = e[2]
+                    newChart[seat[0] - 1] = replace_seats(newChart, seat, e[2], "X")
+            case "cancel":
+                print("-cancel")
+                print(waitlist)
+                if e[1] in assigned:
+                    print("--assigned")
+                    seat = assigned[e[1]]
+                    newChart[seat[0] - 1] = replace_seats(newChart, seat, sizes[e[1]], "O")
+                    del sizes[e[1]]
+                    del assigned[e[1]]
+
+                    newWaitlist = []
+
+                    for w in waitlist:
+                        seat = best_spot(newChart, sizes[w])
+                        if seat is None:
+                            newWaitlist.append(w)
+                        else:
+                            assigned[w] = seat
+                            newChart[seat[0] - 1] = replace_seats(newChart, seat, sizes[w], "X")
+
+                    waitlist = newWaitlist
+                elif e[1] in waitlist:
+                    print("--waitlist")
+                    waitlist.remove(e[1])
+
+    return newChart, assigned, newWaitlist
 
 
 # -------- Level 5 --------
@@ -111,5 +163,8 @@ def marathon_plan(shows, size):
 
 if __name__ == "__main__":
     # Try your functions here.
-    SMALL = ['OOOO', 'XOOX', 'OOOO', 'OXXO']
-    print(best_spot(SMALL, 2))
+    chart = CHART.copy()
+    print(chart)
+
+    chart[2] = replace_seats(chart, (3, 4), 2, "X")
+    print(chart)
