@@ -18,6 +18,19 @@ def middle(spots):
 def replace_seats(chart, start, size, replaceWith):
     return chart[start[0] - 1][:start[1] - 1] + (replaceWith * size) + chart[start[0] - 1][start[1] - 1 + size:]
 
+def qualified_seats(chart, size):
+    spots = all_spots(chart, size)
+    newSpots = []
+
+    for spot in spots:
+        first = spot[0]
+        last = spot[len(spot) - 1]
+
+        if ((first[1] == 1 or chart[first[0] - 1][first[1] - 2] == "O")
+                and (last[1] == len(chart[0]) or chart[last[0] - 1][last[1]] == "O")):
+            newSpots.append(spot)
+
+    return newSpots
 
 # -------- Level 1 --------
 # Every open seat, as a list of (row, seat).
@@ -60,17 +73,7 @@ def all_spots(chart, size):
 # The (row, seat) of the leftmost seat of the best spot, or None.
 # The README has the space rule, the distance rule and the tie rules.
 def best_spot(chart, size):
-    spots = all_spots(chart, size)
-    newSpots = []
-
-
-    for spot in spots:
-        first = spot[0]
-        last = spot[len(spot) - 1]
-
-        if ((first[1] == 1 or chart[first[0] - 1][first[1] - 2] == "O")
-            and (last[1] == len(chart[0]) or chart[last[0] - 1][last[1]] == "O")):
-            newSpots.append(spot)
+    newSpots = qualified_seats(chart, size)
 
     rowMid = (len(chart[0]) + 1) / 2
     colMid = (len(chart) + 1) / 2
